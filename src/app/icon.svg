@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd1e4"/>
+      <stop offset="100%" stop-color="#e3d8ff"/>
+    </linearGradient>
+  </defs>
+  <circle cx="20" cy="20" r="20" fill="url(#bg)"/>
+  <g transform="translate(4.4 4.4) scale(0.78)">
+    <path d="M8 16 L10 5 L17 11 Z" fill="#fff" stroke="#4a3356" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M32 16 L30 5 L23 11 Z" fill="#fff" stroke="#4a3356" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M11 9.5 L12 7 L14.5 10 Z" fill="#ffb3d1"/>
+    <ellipse cx="20" cy="22" rx="13" ry="11" fill="#fff" stroke="#4a3356" stroke-width="1.6"/>
+    <circle cx="15" cy="21" r="1.7" fill="#4a3356"/>
+    <circle cx="25" cy="21" r="1.7" fill="#4a3356"/>
+    <ellipse cx="12" cy="25" rx="2.4" ry="1.4" fill="#ffb3d1"/>
+    <ellipse cx="28" cy="25" rx="2.4" ry="1.4" fill="#ffb3d1"/>
+    <path d="M18 25 Q20 27 22 25" fill="none" stroke="#4a3356" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M24 10 L29 7 L29 13 Z M24 10 L19.5 7.5 L20 12.5 Z" fill="#ec5c99"/>
+    <circle cx="24" cy="10" r="1.6" fill="#ff8cbc"/>
+  </g>
+</svg>

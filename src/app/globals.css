@@ -1,26 +1,206 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* 設計系統：日系少女 × 玻璃擬態
+   櫻花粉 + 薰衣草紫 + 薄荷綠，深梅色文字，圓體字 */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #fff7fb;
+  --color-paper-2: #fde9f2;
+  --color-ink: #4a3356;
+  --color-ink-soft: #8a7394;
+  --color-line: #f4d5e5;
+  --color-accent: #ec5c99;
+  --color-accent-soft: #ffe1ee;
+  --color-moss: #34a596;
+  --color-moss-soft: #d9f5ee;
+  --color-lilac: #9b7cf0;
+  --color-lilac-soft: #ece5ff;
+  --color-sky: #6fb9ee;
+  --color-butter: #ffd86b;
+
+  --font-sans: var(--font-quicksand), var(--font-huninn), "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-display: var(--font-fredoka), var(--font-huninn), "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: var(--font-fredoka), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, #ffd6e8 0%, transparent 60%),
+    radial-gradient(50rem 40rem at 100% 10%, #e5dcff 0%, transparent 60%),
+    radial-gradient(50rem 40rem at 50% 110%, #d4f4ec 0%, transparent 60%),
+    #fff7fb;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: white;
+}
+
+/* ---------- 玻璃 ---------- */
+@utility glass {
+  background: rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    0 18px 45px -20px rgb(236 92 153 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+@utility glass-strong {
+  background: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  box-shadow:
+    0 24px 60px -28px rgb(155 124 240 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 1);
+}
+
+/* 糖果感漸層按鈕 */
+@utility btn-candy {
+  position: relative;
+  color: white;
+  background: linear-gradient(135deg, #ff8cbc 0%, #ec5c99 45%, #9b7cf0 100%);
+  box-shadow:
+    0 12px 28px -10px rgb(236 92 153 / 0.7),
+    inset 0 2px 0 rgb(255 255 255 / 0.45),
+    inset 0 -3px 0 rgb(120 60 140 / 0.18);
+  text-shadow: 0 1px 1px rgb(150 40 100 / 0.25);
+}
+
+/* 圓點背景 */
+@utility polka {
+  background-image: radial-gradient(rgb(236 92 153 / 0.14) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+}
+
+/* ---------- 背景裝飾 ---------- */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.55;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate(40px, -30px) scale(1.12);
+  }
+}
+
+.petal {
+  position: absolute;
+  top: -5vh;
+  width: 14px;
+  height: 12px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffd1e4, #ff9ec7);
+  opacity: 0.75;
+  animation:
+    fall linear infinite,
+    sway ease-in-out infinite alternate;
+}
+@keyframes fall {
+  to {
+    top: 105vh;
+  }
+}
+@keyframes sway {
+  from {
+    transform: translateX(-30px) rotate(0deg);
+  }
+  to {
+    transform: translateX(30px) rotate(220deg);
+  }
+}
+
+/* ---------- 動態 ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.float {
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7) rotate(20deg);
+  }
+}
+.twinkle {
+  display: inline-block;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+.hover-wiggle:hover {
+  animation: wiggle 0.4s ease-in-out;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret::after {
+  content: "♡";
+  margin-left: 3px;
+  color: var(--color-accent);
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .float,
+  .twinkle,
+  .marquee,
+  .blob,
+  .petal,
+  .hover-wiggle:hover,
+  .caret::after {
+    animation: none;
+  }
+  .petal {
+    display: none;
+  }
 }
