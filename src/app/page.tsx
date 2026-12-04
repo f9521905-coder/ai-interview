@@ -187,7 +187,6 @@ export default function Landing() {
                 <span className="absolute inset-x-[-6px] bottom-1 -z-10 h-[40%] -rotate-1 rounded-full bg-[#ffd1e4]" />
                 <span className="bg-gradient-to-r from-[#ec5c99] to-[#9b7cf0] bg-clip-text text-transparent">確捏</span>
               </span>
-          
               <span className="twinkle ml-1 text-butter">★</span>
             </h1>
             <p
