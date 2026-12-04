@@ -14,6 +14,10 @@ import {
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
 
+// BYOK：OpenAI API Key 由使用者在瀏覽器設定，每次請求透過這個 header 帶上來。
+// 伺服器只拿來轉送給 OpenAI，不儲存、不記錄。
+const API_KEY_HEADER = "x-openai-key";
+
 type InterviewRequest = {
   jobDescription: string;
   totalQuestions: number;
@@ -54,10 +58,16 @@ function parseBody(body: unknown): InterviewRequest | string {
   };
 }
 
-async function callOpenAI(system: string, user: string): Promise<unknown> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("伺服器未設定 OPENAI_API_KEY");
+class OpenAIError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
 
+async function callOpenAI(apiKey: string, system: string, user: string): Promise<unknown> {
   const res = await fetch(OPENAI_URL, {
     method: "POST",
     headers: {
@@ -76,9 +86,11 @@ async function callOpenAI(system: string, user: string): Promise<unknown> {
   });
 
   if (!res.ok) {
-    const detail = await res.text();
-    console.error("OpenAI error", res.status, detail);
-    throw new Error(`OpenAI API 錯誤（${res.status}）`);
+    console.error("OpenAI error", res.status);
+    if (res.status === 401) throw new OpenAIError("API Key 無效或已被停用，請到設定重新輸入", 401);
+    if (res.status === 429)
+      throw new OpenAIError("OpenAI 回報額度不足或請求太頻繁，請確認你的帳號餘額後再試", 429);
+    throw new OpenAIError(`OpenAI API 錯誤（${res.status}）`, 502);
   }
 
   const data = await res.json();
@@ -151,6 +163,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "請求必須是 JSON" }, { status: 400 });
   }
 
+  const apiKey = request.headers.get(API_KEY_HEADER)?.trim() ?? "";
+  if (!apiKey)
+    return Response.json({ error: "請先在右上角 ⚙ 設定你的 OpenAI API Key" }, { status: 401 });
+  if (apiKey.length > 300 || /\s/.test(apiKey))
+    return Response.json({ error: "API Key 格式不正確" }, { status: 400 });
+
   const parsed = parseBody(body);
   if (typeof parsed === "string")
     return Response.json({ error: parsed }, { status: 400 });
@@ -162,6 +180,7 @@ export async function POST(request: Request) {
     if (answered < totalQuestions) {
       const context = `【職缺描述】\n${jobDescription}\n\n【目前對話】\n${transcript(history)}`;
       const result = (await callOpenAI(
+        apiKey,
         interviewerSystem(totalQuestions),
         `${context}\n\n請出第 ${answered + 1} 題（共 ${totalQuestions} 題）。`,
       )) as { question?: unknown };
@@ -179,6 +198,7 @@ export async function POST(request: Request) {
       .map((p, i) => `第 ${i + 1} 題\n面試官：${p.question}\n候選人：${p.answer}`)
       .join("\n\n");
     const r = (await callOpenAI(
+      apiKey,
       evaluatorSystem(pairs.length),
       `【職缺描述】\n${jobDescription}\n\n【面試問答】\n${qa}`,
     )) as Record<string, unknown>;
@@ -205,6 +225,7 @@ export async function POST(request: Request) {
     return Response.json({ type: "feedback", feedback } satisfies InterviewResponse);
   } catch (err) {
     const message = err instanceof Error ? err.message : "未知錯誤";
-    return Response.json({ error: message }, { status: 502 });
+    const status = err instanceof OpenAIError ? err.status : 502;
+    return Response.json({ error: message }, { status });
   }
 }

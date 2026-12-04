@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ApiKeySettings } from "./ApiKeySettings";
 import { Logo } from "./Logo";
 
 const nav = [
@@ -26,13 +27,16 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link
-          href="/interview"
-          className="btn-candy group inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 hover:scale-105"
-        >
-          開始模擬
-          <span className="transition-transform group-hover:rotate-12">♡</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <ApiKeySettings />
+          <Link
+            href="/interview"
+            className="btn-candy group inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5 hover:scale-105"
+          >
+            開始模擬
+            <span className="transition-transform group-hover:rotate-12">♡</span>
+          </Link>
+        </div>
       </div>
     </header>
   );

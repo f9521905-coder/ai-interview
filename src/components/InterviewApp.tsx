@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Mascot } from "@/components/Mascot";
+import { API_KEY_HEADER, getApiKey, maskKey, openSettings, useApiKey } from "@/lib/apiKey";
 import {
   DEFAULT_QUESTIONS,
   MAX_QUESTIONS,
@@ -95,6 +96,7 @@ export function InterviewApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const apiKey = useApiKey();
 
   const answered = history.filter((t) => t.role === "candidate").length;
   const asked = history.filter((t) => t.role === "interviewer").length;
@@ -109,7 +111,7 @@ export function InterviewApp() {
     try {
       const res = await fetch("/api/interview", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", [API_KEY_HEADER]: getApiKey() },
         body: JSON.stringify({ jobDescription, totalQuestions, history: nextHistory }),
       });
       const data = await res.json();
@@ -132,6 +134,10 @@ export function InterviewApp() {
 
   async function start() {
     if (!jobDescription.trim()) return;
+    if (!getApiKey()) {
+      openSettings();
+      return;
+    }
     setStage("interview");
     setHistory([]);
     setFeedback(null);
@@ -232,14 +238,36 @@ export function InterviewApp() {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col-reverse items-stretch gap-4 border-t-2 border-dashed border-[#f4d5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white/60 px-4 py-3 text-sm">
+              <span className="text-ink-soft">
+                OpenAI API Key：
+                {apiKey === null ? (
+                  "讀取中…"
+                ) : apiKey ? (
+                  <span className="text-moss">
+                    ✓ 已設定 <code className="font-mono">{maskKey(apiKey)}</code>
+                  </span>
+                ) : (
+                  <span className="text-accent">尚未設定，本喵沒辦法出題喵</span>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={openSettings}
+                className="rounded-full bg-accent-soft px-4 py-1.5 text-accent transition-colors hover:bg-accent hover:text-white"
+              >
+                {apiKey ? "更換 Key" : "設定 Key"}
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse items-stretch gap-4 border-t-2 border-dashed border-[#f4d5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-ink-soft">題目與建議由 AI 產生，僅供練習參考。</p>
               <button
                 onClick={start}
                 disabled={!jobDescription.trim() || loading}
                 className="btn-candy group inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 font-semibold transition-transform hover:-translate-y-1 hover:scale-[1.03] disabled:pointer-events-none disabled:opacity-40 disabled:grayscale-[40%]"
               >
-                開始面試
+                {apiKey === "" ? "先設定 API Key" : "開始面試"}
                 <span className="transition-transform group-hover:rotate-12 group-hover:scale-125">♡</span>
               </button>
             </div>
